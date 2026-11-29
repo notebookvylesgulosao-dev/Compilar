@@ -10,12 +10,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 
 /** H.264 a 60 FPS e AAC num MP4, usando os codificadores do Android numa thread própria. */
 public final class VideoEncoder {
     public static final int FPS = 60;
     public static final int SAMPLE_RATE = 48000;
-    private static final int MAX_BUFFERS = 5;
+    private static final int MAX_BUFFERS = 6;
 
     private record Frame(byte[] pixels, long index) {}
 
@@ -46,13 +47,24 @@ public final class VideoEncoder {
         thread.start();
     }
 
-    public byte[] acquireBuffer() {
-        byte[] buffer = free.poll();
-        if (buffer == null && allocated < MAX_BUFFERS) {
-            allocated++;
-            buffer = new byte[width * height * 4];
+    /**
+     * Devolve um buffer livre para um quadro. Se o codificador estiver atrasado, ESPERA em vez de
+     * descartar o quadro: o jogo só avança 1/60 s por quadro gravado, então esperar não perde nada
+     * e todo quadro do vídeo é um quadro real. Só chamado pela thread de renderização.
+     */
+    public byte[] awaitBuffer() {
+        long deadline = System.nanoTime() + 60_000_000_000L;
+        while (true) {
+            byte[] buffer = free.poll();
+            if (buffer != null) return buffer;
+            if (allocated < MAX_BUFFERS) {
+                allocated++;
+                return new byte[width * height * 4];
+            }
+            if (result.isDone()) throw new IllegalStateException("O codificador foi encerrado");
+            if (System.nanoTime() > deadline) throw new IllegalStateException("O codificador parou de responder");
+            LockSupport.parkNanos(500_000L);
         }
-        return buffer;
     }
 
     public void submit(byte[] pixels, long index) {

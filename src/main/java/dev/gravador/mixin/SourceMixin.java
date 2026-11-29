@@ -16,7 +16,12 @@ abstract class SourceMixin {
 
     @Inject(method = "play", at = @At("HEAD"))
     private void screenrecorder$play(CallbackInfo ci) {
-        SoundRegistry.source(pointer);
+        SoundRegistry.played(pointer);
+    }
+
+    @Inject(method = "stop", at = @At("HEAD"))
+    private void screenrecorder$stop(CallbackInfo ci) {
+        SoundRegistry.stopped(pointer);
     }
 
     @Inject(method = "close", at = @At("HEAD"))

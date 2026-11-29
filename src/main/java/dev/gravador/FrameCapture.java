@@ -61,11 +61,12 @@ final class FrameCapture {
         GL15.glBindBuffer(GL21.GL_PIXEL_PACK_BUFFER, previous);
     }
 
-    void capture(MinecraftClient client, long index) {
+    /** @return false se nada foi capturado (janela minimizada); o tempo do jogo não avança nesse caso */
+    boolean capture(MinecraftClient client, long index) {
         Window window = client.getWindow();
         int srcW = window.getFramebufferWidth();
         int srcH = window.getFramebufferHeight();
-        if (srcW <= 0 || srcH <= 0) return; // janela minimizada
+        if (srcW <= 0 || srcH <= 0) return false; // janela minimizada
 
         // Mantém a proporção; barras pretas se a janela não for 16:9 ou for redimensionada
         double scale = Math.min(width / (double) srcW, height / (double) srcH);
@@ -109,14 +110,14 @@ final class FrameCapture {
         int cy = (int) (height - dstY - dstH + client.mouse.getY() * toFbY * scale);
         pending[next] = new Pending(index, cursor, cx, cy, Math.max(1, height / 720));
         next = (next + 1) % RING;
+        return true;
     }
 
     private void collect(int slot) {
         Pending frame = pending[slot];
         if (frame == null) return;
         pending[slot] = null;
-        byte[] pixels = encoder.acquireBuffer();
-        if (pixels == null) return; // codificador atrasado: o quadro anterior será repetido
+        byte[] pixels = encoder.awaitBuffer(); // codificador atrasado: espera, nunca descarta o quadro
         GL15.glBindBuffer(GL21.GL_PIXEL_PACK_BUFFER, pbo[slot]);
         ByteBuffer mapped = GL15.glMapBuffer(GL21.GL_PIXEL_PACK_BUFFER, GL15.GL_READ_ONLY);
         if (mapped == null) throw new IllegalStateException("Falha ao ler o quadro da GPU");

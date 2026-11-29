@@ -22,8 +22,7 @@ public final class Recorder {
     private VideoEncoder encoder;
     private FrameCapture capture;
     private VideoEncoder finishing;
-    private long startNanos;
-    private long lastIndex;
+    private long frames; // quadros de vídeo já capturados; cada um vale exatamente 1/60 s
     private volatile boolean recording; // lido também pela thread do servidor integrado
 
     public static Recorder get() {
@@ -70,9 +69,9 @@ public final class Recorder {
                 throw e;
             }
             encoder = created;
-            startNanos = System.nanoTime();
-            mixer = new AudioMixer(created, startNanos);
-            lastIndex = -1;
+            frames = 0;
+            mixer = new AudioMixer(created);
+            Clock.begin(); // daqui em diante o tempo do jogo só avança 1/60 s por quadro gravado
             recording = true;
             client.options.sendClientSettings();
             RecorderToast.show("screenrecorder.started", null);
@@ -82,33 +81,34 @@ public final class Recorder {
         }
     }
 
-    /** Chamado imediatamente antes de a imagem ser apresentada na janela. */
+    /**
+     * Chamado imediatamente antes de a imagem ser apresentada na janela. Todo quadro desenhado é
+     * gravado, e cada um faz o relógio do jogo (e o áudio) avançar exatamente 1/60 s: o vídeo sai
+     * sempre a 60 FPS, e se o aparelho for lento o jogo apenas roda em câmera lenta enquanto grava.
+     */
     public void onFrame() {
         if (!recording) return;
         if (encoder.result().isCompletedExceptionally()) {
             stop();
             return;
         }
-        long index = currentIndex();
-        if (index <= lastIndex) return; // jogo acima de 60 FPS
         try {
-            capture.capture(MinecraftClient.getInstance(), index);
-            lastIndex = index;
+            if (capture.capture(MinecraftClient.getInstance(), frames)) {
+                frames++;
+                mixer.frame(); // 1/60 s de áudio, do mesmo instante do quadro
+                Clock.advance();
+            }
         } catch (RuntimeException e) {
             LOG.error("Erro na captura; gravação interrompida", e);
             stop();
         }
     }
 
-    private long currentIndex() {
-        return (System.nanoTime() - startNanos) * VideoEncoder.FPS / 1_000_000_000L;
-    }
-
     public void stop() {
         if (!recording) return;
         recording = false;
-        long total = currentIndex();
-        mixer.close(); // entrega o áudio restante antes de finalizar
+        long total = frames;
+        mixer.close();
         mixer = null;
         try {
             capture.close();
@@ -116,6 +116,7 @@ public final class Recorder {
             LOG.error("Erro ao liberar a captura", e);
         }
         capture = null;
+        Clock.end(); // depois de esvaziar a captura: o tempo real volta sem salto, sem contar a espera
         finishing = encoder;
         encoder = null;
         MinecraftClient client = MinecraftClient.getInstance();
