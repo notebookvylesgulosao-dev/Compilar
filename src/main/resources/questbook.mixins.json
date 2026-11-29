@@ -1,7 +1,0 @@
-{
-	"required": true,
-	"package": "dev.questbook.mixin",
-	"compatibilityLevel": "JAVA_21",
-	"mixins": ["ItemStackMixin"],
-	"injectors": { "defaultRequire": 1 }
-}

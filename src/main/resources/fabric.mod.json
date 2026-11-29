@@ -1,21 +1,9 @@
 {
-	"schemaVersion": 1,
-	"id": "questbook",
-	"version": "${version}",
-	"name": "Quest Book",
-	"description": "Sistema de missões com capítulos, árvores de missões, editor visual e progresso individual.",
-	"authors": ["Quest Book"],
-	"license": "MIT",
-	"environment": "*",
-	"entrypoints": {
-		"main": ["dev.questbook.QuestBookMod"],
-		"client": ["dev.questbook.client.QuestBookClient"]
-	},
-	"mixins": ["questbook.mixins.json"],
-	"depends": {
-		"fabricloader": ">=0.16.10",
-		"minecraft": "~1.21.4",
-		"java": ">=21",
-		"fabric-api": "*"
-	}
+  "schemaVersion": 1,
+  "id": "teste_codec",
+  "version": "1.0.0",
+  "name": "Teste de Codificador Android",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.teste.CodecProbe"] },
+  "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.0" }
 }
