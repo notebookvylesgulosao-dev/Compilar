@@ -1,9 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "teste_codec",
-  "version": "1.0.0",
-  "name": "Teste de Codificador Android",
+  "id": "screenrecorder",
+  "version": "${version}",
+  "name": "Gravador de Tela",
+  "description": "Grava a tela do Minecraft em MP4 (1080p ou mais, 60 FPS).",
+  "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["dev.teste.CodecProbe"] },
-  "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.0" }
+  "entrypoints": { "client": ["dev.gravador.ScreenRecorderMod"] },
+  "mixins": ["screenrecorder.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
 }

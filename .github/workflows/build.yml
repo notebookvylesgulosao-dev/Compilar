@@ -9,6 +9,6 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.11.1' }
-      - run: gradle build --no-daemon
+      - run: gradle build --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
-        with: { name: ggbunni-jar, path: build/libs/*.jar }
+        with: { name: screenrecorder-jar, path: build/libs/*.jar, if-no-files-found: error }

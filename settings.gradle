@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'teste-codec'
+rootProject.name = 'screenrecorder'

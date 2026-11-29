@@ -1,0 +1,10 @@
+{
+  "key.screenrecorder.toggle": "Começar/parar gravação",
+  "category.screenrecorder": "Gravador de Tela",
+  "screenrecorder.start": "Começar gravação",
+  "screenrecorder.stop": "Parar gravação",
+  "screenrecorder.started": "Gravação iniciada!",
+  "screenrecorder.finished": "Gravação finalizada!",
+  "screenrecorder.failed": "Falha na gravação",
+  "screenrecorder.see_log": "Veja o log do jogo"
+}
