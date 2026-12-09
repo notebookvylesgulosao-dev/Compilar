@@ -25,7 +25,6 @@ public class KeyboardInputMixin {
         // W-Tap / S-Tap: só sobre a entrada do próprio jogador, nunca por cima de um bot
         if (mine && !CpvpBot.controlling() && !SpearMaceBot.controlling()) {
             AttackHooks.applyTaps(self);
-            AttackHooks.applyJump(self);
         } else if (mine) AttackHooks.cancelTaps();
     }
 }

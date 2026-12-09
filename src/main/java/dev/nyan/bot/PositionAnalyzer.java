@@ -21,10 +21,11 @@ public final class PositionAnalyzer {
 
     private final Random rng = new Random();
     private int strafeSign = 1;
-    private long nextFlip, nextLowerScan, stuckSince;
+    private long nextFlip, nextLowerScan, stuckSince, dodgeUntil, nextDodgeAt;
+    private boolean swingSeen;
     private Vec3d lowerPoint, lastPos = Vec3d.ZERO;
 
-    public void reset() { lowerPoint = null; nextFlip = 0; stuckSince = 0; }
+    public void reset() { lowerPoint = null; nextFlip = 0; stuckSince = 0; dodgeUntil = nextDodgeAt = 0; swingSeen = false; }
 
     public void analyze(SimulationState s) {
         Metrics m = new Metrics();
@@ -61,12 +62,28 @@ public final class PositionAnalyzer {
             } else stuckSince = 0;
             lastPos = s.selfPos;
 
+            // esquiva: o alvo acabou de balançar a arma perto de mim -> inverte o strafe e dá um passo para trás
+            // (não interfere nas sequências de Anchor/DTap, que precisam de posição estável)
+            boolean swing = s.target.handSwinging && s.target.handSwingTicks <= 1;
+            if (swing && !swingSeen && m.hDist <= 4.2 && s.nowMs >= nextDodgeAt) {
+                var cm = CpvpBot.COMBAT.mode;
+                boolean sequence = cm == CombatState.Mode.ANCHOR || cm == CombatState.Mode.SAFE_ANCHOR || cm == CombatState.Mode.DTAP;
+                if (!sequence && SkillTier.roll(Math.min(0.95, 0.8 * t.evade))) {
+                    strafeSign = -strafeSign;
+                    nextFlip = s.nowMs + 400;
+                    dodgeUntil = s.nowMs + Math.round(260 * t.time);
+                }
+                nextDodgeAt = s.nowMs + Math.round(700 * t.time);
+            }
+            swingSeen = swing;
+
             Vec3d radial = m.radial;
             Vec3d tangent = new Vec3d(-radial.z, 0, radial.x).multiply(strafeSign);
             double err = m.hDist - range;
             double radialK = Math.abs(err) < t.deadzone ? 0 : MathHelper.clamp(err, -1, 1);
             double strafeK = m.hDist > range + 4 ? 0.3 : 1.0;
             Vec3d desired = radial.multiply(radialK).add(tangent.multiply(strafeK));
+            if (s.nowMs < dodgeUntil) desired = desired.add(radial.multiply(-0.9));
 
             // prioridade: ficar abaixo do alvo
             Vec3d low = t.height > 0 ? lowerStand(s, range) : null;

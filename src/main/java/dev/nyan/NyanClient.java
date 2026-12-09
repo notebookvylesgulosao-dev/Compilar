@@ -59,8 +59,7 @@ public class NyanClient implements ClientModInitializer {
             for (var m : Modules.ALL) m.always(mc);
             if (Config.get().bot) CpvpBot.tick(mc);   // CPvP Bot (configurações na aba Bots)
             if (Config.get().smBot) SpearMaceBot.tick(mc);   // Spear Mace Bot (configurações na aba Bots)
-            Modules.SPEAR_SWAP.pollKey(mc);   // tecla de ação (uma vez por pressionamento), não liga/desliga
-            for (var m : Modules.ALL) if (m.key != null && m != Modules.SPEAR_SWAP) while (m.key.wasPressed()) if (mc.currentScreen == null) {
+            for (var m : Modules.ALL) if (m.key != null) while (m.key.wasPressed()) if (mc.currentScreen == null) {
                 m.toggle();
                 Modules.NOTIFICATIONS.push(m.pt + (m.blatant ? " (BLATANT)" : "") + ": " + (m.enabled() ? "ON" : "OFF"));
             }

@@ -1,6 +1,7 @@
 package dev.nyan.bot;
 
 import dev.nyan.module.BotSettingsModule;
+import dev.nyan.module.Modules;
 import dev.nyan.nav.Navigator;
 import net.minecraft.client.input.Input;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -15,8 +16,9 @@ import net.minecraft.util.math.Vec3d;
 public final class MovementController {
     private final Navigator nav = new Navigator(true, 3);
     private float curF, curS;
+    private int deadTicks;
 
-    public void release() { curF = curS = 0; nav.reset(); }
+    public void release() { curF = curS = 0; deadTicks = 0; nav.reset(); }
 
     /** END_CLIENT_TICK: sprint. */
     public void tick(SimulationState s) {
@@ -38,5 +40,11 @@ public final class MovementController {
         curF += (tf - curF) * k;
         curS += (ts - curS) * k;
         BotInput.set(in, curF, curS, o.jump, false);
+
+        // Diagnóstico: o bot quer andar mas a navegação não entregou nenhuma direção (avisa uma vez a cada 2 s parado)
+        boolean wants = Math.hypot(s.move.dir.x, s.move.dir.z) > 0.2;
+        boolean moving = Math.abs(curF) > 0.05f || Math.abs(curS) > 0.05f;
+        if (wants && !moving) { if (++deadTicks % 40 == 0) Modules.NOTIFICATIONS.push("CPvP: movimento sem rota (parado há 2 s)"); }
+        else deadTicks = 0;
     }
 }

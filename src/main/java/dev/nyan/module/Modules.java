@@ -28,7 +28,7 @@ public final class Modules {
     public static final HitSoundsModule HIT_SOUNDS = new HitSoundsModule();
     public static final ComboCounterModule COMBO = new ComboCounterModule();
     public static final AttackIndicatorModule ATTACK_INDICATOR = new AttackIndicatorModule();
-    public static final SpearSwapModule SPEAR_SWAP = new SpearSwapModule();
+    public static final LungeSwapModule LUNGE_SWAP = new LungeSwapModule();
     /** Configurações do CPvP Bot (aba Bots): tempos, câmera/movimento e estratégia. Não são módulos da aba Combat. */
     public static final List<BotSettingsModule> BOT = List.of(BotSettingsModule.timing(), BotSettingsModule.motion(), BotSettingsModule.tactics());
     /** Configurações do Spear Mace Bot (aba Bots): altura/swap, tempos, mira/tática e sobrevivência. Independentes do CPvP Bot. */
@@ -43,5 +43,5 @@ public final class Modules {
             new DurabilityAlertModule(), LOW_HEALTH, new TotemWarningModule(), MENTION, new ToggleSprintModule(), ZOOM, NOTIFICATIONS,
             TRIGGER_BOT, AIM_ASSIST, HITBOX, INVENTORY_TOTEM, AUTO_ARMOR,
             CRITICALS, KEEP_SPRINT, W_TAP, S_TAP, HIT_SOUNDS,
-            COMBO, ATTACK_INDICATOR, SPEAR_SWAP), Render.ALL.stream()).toList();
+            COMBO, ATTACK_INDICATOR, LUNGE_SWAP), Render.ALL.stream()).toList();
 }

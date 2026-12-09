@@ -72,7 +72,7 @@ public class NyanScreen extends Screen {
         d("hitsounds", "Som ao acertar um golpe", "Sound on every hit");
         d("combo", "Contador de combo", "Combo counter");
         d("attackindicator", "Indicador de ataque", "Attack indicator");
-        d("spearswap", "Pula, ataca com a Spear e troca de item", "Jumps, hits with the Spear and swaps");
+        d("lungeswap", "Spear Hotbar + botão esquerdo: 1º dash, mão vazia, 2º dash", "Spear Hotbar + left click: 1st dash, bare hand, 2nd dash");
         d("crosshair", "Mira personalizada", "Custom crosshair");
         d("armor", "HUD da armadura", "Armor HUD");
         d("fps", "Mostra os FPS", "Shows your FPS");
@@ -454,7 +454,7 @@ public class NyanScreen extends Screen {
         if (keyRow) {
             Module m = card.mod;
             String text = binding == m.key ? tr("Pressione uma tecla (Esc = limpar)", "Press a key (Esc = clear)")
-                    : (m == Modules.SPEAR_SWAP ? tr("Tecla de ativação: ", "Trigger key: ") : tr("Tecla: ", "Key: ")) + m.key.getBoundKeyLocalizedText().getString();
+                    : tr("Tecla: ", "Key: ") + m.key.getBoundKeyLocalizedText().getString();
             button(c, text, px + 9, y + 2, PW - 18, 16, binding == m.key, mx, my, () -> binding = m.key);
             y += 20;
         }

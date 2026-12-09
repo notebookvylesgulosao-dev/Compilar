@@ -103,7 +103,23 @@ public final class Navigator {
                 if (o == 0 && prefTicks <= 0) prefSign = clearance(p, w, rotate(wd, 60)) >= clearance(p, w, rotate(wd, -60)) ? 1 : -1;
             }
         }
-        return out;     // cercado: sem direção; o detector de travamento assume
+        // Cercado: em vez de parar, segue o rumo seguro (sem borda/lava) com mais espaço livre; o detector de
+        // travamento e a recuperação (pular, lateral, recuar) assumem se ainda assim não sair do lugar.
+        Vec3d best = null;
+        double bestClear = -1;
+        for (int o : OFFSETS) {
+            for (int sg = -1; sg <= 1; sg += 2) {
+                Vec3d d = rotate(wd, o * sg);
+                if (probe(p, w, d) == Probe.DROP) continue;
+                double c = clearance(p, w, d);
+                if (c > bestClear) { bestClear = c; best = d; }
+            }
+        }
+        if (best != null) {
+            out.dir = best.multiply(Math.max(0.6, mag));
+            out.jump = allowJump && bestClear < 1.0;
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ recuperação

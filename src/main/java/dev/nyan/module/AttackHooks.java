@@ -46,9 +46,6 @@ public final class AttackHooks {
         }
     }
 
-    /** Pulo do Spear Swap, aplicado depois dos taps. */
-    public static void applyJump(Input in) { Modules.SPEAR_SWAP.applyJump(in); }
-
     public static void cancelTaps() {
         Modules.S_TAP.cancel();
         Modules.W_TAP.cancel();

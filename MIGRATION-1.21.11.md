@@ -20,3 +20,6 @@ Build: Loom 1.14, Gradle 9.2.1, Loader 0.18.4, Fabric API 0.141.3+1.21.11, Yarn 
 
 ## Spears
 Nova classe dev.nyan.bot.Spears: reconhecimento, ataque perfurante (attackWithPiercingWeapon) e uso como arma corpo a corpo.
+
+## Lunge Swap
+O antigo módulo Spear Swap (pular + atacar + trocar de item) foi removido e substituído por LungeSwapModule (id "lungeswap"; configurações antigas "spearswap.*" são ignoradas). O gancho de pulo (AttackHooks.applyJump / KeyboardInputMixin) foi retirado. O "Spear Swap" do Spear Mace Bot é o ciclo próprio do bot e não mudou.

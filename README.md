@@ -82,7 +82,6 @@ Na 1.21.11 as Spears existem no jogo (wooden, stone, copper, iron, golden, diamo
 | Mecânica | O que faz |
 |---|---|
 | Altura | Só ataca de cima (`Mín. acima p/ atacar`). Abaixo de `Impulsionar abaixo de` repete o swap para subir até `Altura desejada`. |
-| Spear Swap | Tecla do módulo (uma vez por pressionamento): pula com a Spear, usa com o botão direito e troca para o item secundário. Não ataca. Ligar/desligar é na GUI. | Item secundário (alimento, escudo, Wind Charge ou Auto), slot p/ item do inventário, usar após pulo, segurar uso |
 | Tracking Aim | A mira segue o alvo o tempo todo (antecipação em ticks, suavização por frame). Lançamentos giram na hora e a mira volta ao alvo. |
 | Mace Swap | Caindo (>1,5 blocos) sobre o alvo: Spear → Mace → ataque → volta ao item anterior. Só bate se a mira está no alcance. |
 | Aproximação | Alvo além de `Aproximar a partir de`: o Wind Charge é lançado atrás dos pés e empurra para cima e para o alvo. |
@@ -147,15 +146,15 @@ compartilhada); mixins accessor `MouseAccessor` e `HandledScreenAccessor`. Reapr
 - Keep Sprint muda o movimento no cliente. Anti-cheats podem detectar Keep Sprint e Criticals.
 - O volume do Hit Sounds também segue o volume geral/de interface do jogo.
 
-### Combo Counter, Attack Indicator e Spear Swap
+### Combo Counter, Attack Indicator e Lunge Swap
 | Módulo | O que faz | Configurações |
 |---|---|---|
 | Combo Counter | HUD com os acertos corpo a corpo seguidos (confirmados pelo servidor). Errar um golpe não zera; o tempo limite sim. | Expira em (s), zerar ao levar hit, zerar ao mudar alvo, mostrar zero |
 | Attack Indicator | HUD com a carga do ataque e aviso de pronto. | Estilo, pronto em (%), ocultar se pronto, cor |
-| Spear Swap | Tecla do módulo: pula, seleciona a Mace, ataca o alvo sob a mira e seleciona o alimento. Ligar/desligar é na GUI. | Alimento final, atacar caindo, atraso, cooldown mín., alvos |
+| Lunge Swap | Tecla do Spear Hotbar + botão esquerdo juntos: 1º dash (Spear), troca automática para a mão vazia (slot vazio da hotbar) e 2º dash (volta à Spear e ataca). Ligar/desligar é na GUI. | Slot da mão vazia (0 = Auto), trocar após o 1º dash, tempo na mão vazia, tempo máx. de confirmação (ticks) |
 
 - Os dois HUDs podem ser movidos no HUD Editor.
-- Spear Swap: Spear na hotbar; "Usar" no modo Segurar. Use somente onde macros são permitidas.
+- Lunge Swap: Spear e ao menos um slot vazio na hotbar. A tecla do Spear Hotbar é identificada sozinha (a tecla de hotbar configurada no jogo para o slot da Spear). Use somente onde macros são permitidas.
 
 ## Aba Render
 Fullbright, No Fog, Time Changer, Player ESP, Mob ESP, Storage ESP, Name Tags, Chams, Clear Water, Item Physics.
@@ -181,8 +180,8 @@ Chat Translator envia o texto das mensagens ao serviço externo MyMemory (inclus
 ## Navegação, Spear e Sky Teleport (reimplementação)
 - `dev.nyan.nav.Navigator`: navegação compartilhada pelo CPvP Bot e pelo Spear Mace Bot. Desvia de paredes, sobe degraus pulando, evita bordas/lava
   e, se ficar preso, recupera (pular → lateral → recuar → direção aleatória). O detector acumula ticks sem avanço horizontal (pular contra a parede não o zera). Colisões nunca são desligadas.
-- `dev.nyan.nav.AttackKey`: clique único no botão Attack/Destroy (consumido pelo `doAttack` do jogo). Usado pelo Spear Swap, pelo golpe de Spear dos bots e pelo CPvP com Spear. Use Item nunca é usado para atacar.
-- Spear Swap (manual): selecionar Spear → pular → Attack/Destroy (conferido e repetido até 3x) → trocar de item. Um passo por tick.
+- `dev.nyan.nav.AttackKey`: clique único no botão Attack/Destroy (consumido pelo `doAttack` do jogo). Usado pelo Lunge Swap, pelo golpe de Spear dos bots e pelo CPvP com Spear. Use Item nunca é usado para atacar.
+- Lunge Swap (manual): acorde Spear Hotbar + Attack/Destroy → 1º dash confirmado (a mão balança) → espera → mão vazia → Spear + Attack/Destroy (2º dash, conferido e repetido até o limite). Um passo por tick; falha de confirmação cancela sem trocar.
 - `dev.nyan.nav.SkyTeleport`: Ender Pearl para cima, depois Wind Charge para cima. Intervalo em **SM Tempos (ms) > Sky: Wind após Pearl (ms)**; precisão de 1 tick (50 ms).
 
 ## Nova GUI (NyanScreen)
