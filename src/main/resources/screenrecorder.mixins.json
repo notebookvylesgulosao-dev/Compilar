@@ -1,7 +1,0 @@
-{
-  "required": true,
-  "package": "dev.gravador.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["MinecraftClientMixin", "GameOptionsMixin", "GameOptionsAccessor", "IntegratedServerMixin", "RenderTickCounterMixin", "MinecraftServerMixin", "SourceMixin", "StaticSoundMixin"],
-  "injectors": { "defaultRequire": 1 }
-}

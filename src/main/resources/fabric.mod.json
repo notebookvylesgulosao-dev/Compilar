@@ -1,17 +1,3 @@
-{
-  "schemaVersion": 1,
-  "id": "screenrecorder",
-  "version": "${version}",
-  "name": "Gravador de Tela",
-  "description": "Grava a tela do Minecraft em MP4 (1080p ou mais, 60 FPS).",
-  "license": "MIT",
-  "environment": "client",
-  "entrypoints": { "client": ["dev.gravador.ScreenRecorderMod"] },
-  "mixins": ["screenrecorder.mixins.json"],
-  "depends": {
-    "fabricloader": ">=0.16.0",
-    "minecraft": "1.21.1",
-    "java": ">=21",
-    "fabric-api": "*"
-  }
-}
+{"schemaVersion":1,"id":"nyanclient","version":"1.0.0","name":"Nyan Client","environment":"client","mixins":["nyanclient.mixins.json"],
+"entrypoints":{"client":["dev.nyan.NyanClient"]},
+"depends":{"fabricloader":">=0.18.0","minecraft":"1.21.11","java":">=21","fabric-api":"*"}}
